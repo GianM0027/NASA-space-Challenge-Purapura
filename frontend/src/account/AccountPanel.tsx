@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import { api, type AccountInfo, type ProposalInfo } from '../api/client'
 import { accountError } from './errors'
+import { passwordMismatch } from './password'
 import { ProposalReview } from './ProposalReview'
 import { SiteUpdatePanel } from './SiteUpdatePanel'
 import { StatsDashboard } from './StatsDashboard'
@@ -15,21 +16,28 @@ const STATUS_LABEL: Record<ProposalInfo['status'], string> = {
   rejected: 'not added',
 }
 
-function Credentials(props: { onDone: () => void }) {
-  const { onDone } = props
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+export function Credentials(props: { onDone: () => void; initialMode?: 'login' | 'register' }) {
+  const { onDone, initialMode = 'login' } = props
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode)
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
+  const [confirmation, setConfirmation] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
+  const registering = mode === 'register'
+  const mismatch = registering ? passwordMismatch(password, confirmation) : null
+  const ready = Boolean(username.trim() && password && (!registering || confirmation === password))
+
   async function submit() {
+    if (!ready) return
     setBusy(true)
     setError(null)
     try {
       if (mode === 'login') await api.login(username, password)
       else await api.register(username, password)
       setPassword('')
+      setConfirmation('')
       onDone()
     } catch (reason) {
       setError(accountError(reason))
@@ -70,10 +78,22 @@ function Credentials(props: { onDone: () => void }) {
           placeholder={mode === 'register' ? 'Password (at least 8 characters)' : 'Password'}
           onChange={(event) => setPassword(event.target.value)}
         />
-        <button type="submit" className="primary" disabled={busy || !username.trim() || !password}>
+        {registering && (
+          <input
+            type="password"
+            value={confirmation}
+            autoComplete="new-password"
+            aria-label="Confirm password"
+            aria-invalid={mismatch !== null}
+            placeholder="Confirm password"
+            onChange={(event) => setConfirmation(event.target.value)}
+          />
+        )}
+        <button type="submit" className="primary" disabled={busy || !ready}>
           {busy ? '…' : mode === 'login' ? 'Log in' : 'Create account'}
         </button>
       </form>
+      {mismatch && <p className="error small">{mismatch}</p>}
       {error && <p className="error small">{error}</p>}
     </>
   )

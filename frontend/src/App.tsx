@@ -17,6 +17,7 @@ import { CoordinatesBox, MyLocations } from './panels/LocationsPanel'
 import { DataSources } from './panels/DataSources'
 import { SitePanel, type WindowSettings } from './panels/SitePanel'
 import { buildUserSite, describeSiteError } from './sites/userSites'
+import { GuidedTour, TourButton } from './tour/GuidedTour'
 
 /** What is being evaluated: a catalog site or a point picked on the globe. */
 type Target = { siteId: string } | { location: GeoPoint }
@@ -139,6 +140,8 @@ function App() {
   const [mobileTab, setMobileTab] = useState<MobileTab>('globe')
   // A new result picked from the globe or the AI box: a dot on the Analysis tab until it is opened.
   const [unseenAnalysis, setUnseenAnalysis] = useState(false)
+  // Each click of the tour button restarts the guided tour from its first step.
+  const [tourRun, setTourRun] = useState(0)
   const openTab = useCallback((tab: MobileTab) => {
     setMobileTab(tab)
     if (tab === 'analysis') setUnseenAnalysis(false)
@@ -403,6 +406,7 @@ function App() {
               />
               Uniform light
             </label>
+            <TourButton onClick={() => setTourRun((run) => run + 1)} />
           </div>
           <div className="legend">
             <span>
@@ -523,6 +527,7 @@ function App() {
         </aside>
       </main>
       <MobileTabs tab={mobileTab} unseen={unseenAnalysis} onTab={openTab} />
+      <GuidedTour restart={tourRun} onTab={openTab} />
     </div>
   )
 }
