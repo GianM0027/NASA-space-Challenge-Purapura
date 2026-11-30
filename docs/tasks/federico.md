@@ -15,6 +15,9 @@ Tips: the `Evaluator` receives an `EphemerisProvider` and a `TerrainProvider` in
 for tests write small fakes of both that return the example payloads.
 
 ## Done
+- Sign-up password confirmation and guided tour (with Gian's OK, in his `frontend/` paths): a "Confirm password"
+  field that must match before "Create account" is enabled; `frontend/src/tour/` welcome banner on the first visit
+  (start, skip, don't show again), 13 highlighted steps over the main sections, "Guided tour" button to restart.
 - Setup: branch `federico`, `uv sync --group terrain --group evaluation --group dev`, 15 tests green.
 - C1 (DEM feasibility): LDEM_64 global + LDEM_80S_80M south polar, rays to 150 km; ~0.02 s / 13 MB
   and ~0.19 s / 76 MB per mask (`scripts/terrain_c1_benchmark.py`, decision D28). Polar stereographic

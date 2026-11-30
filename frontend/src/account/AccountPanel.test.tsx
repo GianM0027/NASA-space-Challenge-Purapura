@@ -4,7 +4,8 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { ProposalInfo } from '../api/client'
-import { AccountPanel } from './AccountPanel'
+import { AccountPanel, Credentials } from './AccountPanel'
+import { passwordMismatch } from './password'
 
 const noop = () => undefined
 
@@ -81,5 +82,20 @@ describe('AccountPanel', () => {
     expect(actions).toBeGreaterThan(review)
     expect(html.indexOf('Log out')).toBeGreaterThan(actions)
     expect(html.indexOf('Delete account')).toBeGreaterThan(html.indexOf('Log out'))
+  })
+  it('asks a new user to confirm the password, and only when signing up', () => {
+    const register = renderToStaticMarkup(<Credentials onDone={noop} initialMode="register" />)
+    expect(register).toContain('Confirm password')
+    expect(register.match(/type="password"/g)).toHaveLength(2)
+    const login = renderToStaticMarkup(<Credentials onDone={noop} />)
+    expect(login).not.toContain('Confirm password')
+  })
+})
+
+describe('passwordMismatch', () => {
+  it('complains only when a typed confirmation differs from the password', () => {
+    expect(passwordMismatch('correct horse', '')).toBeNull()
+    expect(passwordMismatch('correct horse', 'correct horse')).toBeNull()
+    expect(passwordMismatch('correct horse', 'correct hors')).toBe('The two passwords do not match.')
   })
 })
